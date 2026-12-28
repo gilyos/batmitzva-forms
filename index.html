@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שאלון בת מצווה למשפחה ולחברים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column, one section per screen, sticky bottom nav. Big tap targets. */
+:root{--bg:#f5f1fa;--card:#ffffff;--ink:#2a1b3d;--mute:#6d5f80;--line:#ddd3ea;--accent:#b81f5b;--accent-ink:#ffffff;--sun:#ffc93c;--soft:#f1e4f3;
+--display:'Karantina','Assistant',Arial,sans-serif;--body:'Assistant','Segoe UI',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1224;--card:#251a33;--ink:#f3ecfa;--mute:#b3a5c6;--line:#3e2f52;--accent:#ff6fa3;--accent-ink:#2a0d1a;--sun:#ffc93c;--soft:#33223f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1224;--card:#251a33;--ink:#f3ecfa;--mute:#b3a5c6;--line:#3e2f52;--accent:#ff6fa3;--accent-ink:#2a0d1a;--sun:#ffc93c;--soft:#33223f;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 120px}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{padding:22px 0 10px}
+header h1{font-family:var(--display);font-weight:700;font-size:54px;line-height:.95;margin:0;text-wrap:balance}
+header h1 span{color:var(--accent)}
+header p{margin:10px 0 0;color:var(--mute)}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:8px;transition:width .3s}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.steps button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600;color:var(--mute);cursor:pointer;white-space:nowrap}
+.steps button[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.steps button.has{border-color:var(--accent);color:var(--accent)}
+.steps button[aria-current="true"].has{color:var(--bg)}
+</style>
+<header>
+  <h1>שאלון לסרטון <span>בת המצווה</span></h1>
+  <p>השאלון הזה מיועד למשפחה ולחברים שמספרים עליה. ככל שתספרו יותר, הסרטון יהיה אישי יותר. אפשר לדלג על כל שאלה ולחזור אחר כך. התשובות נשמרות אוטומטית במכשיר הזה, ובסוף מעתיקים ושולחים אותן.</p>
+</header>
+<div class="prog">
+  <div class="bar"><i id="bar"></i></div>
+  <nav class="steps" id="steps" aria-label="חלקי השאלון"></nav>
+</div>
+
+<style>
+.sec-h{margin:14px 0 4px;font-family:var(--display);font-weight:700;font-size:40px;line-height:1}
+.sec-d{margin:0 0 14px;color:var(--mute)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+.q label.l,.q .l{display:block;font-weight:700;font-size:18px;margin:0 0 4px}
+.q .h{color:var(--mute);font-size:15px;margin:0 0 8px}
+input[type=text],input[type=date],textarea,select{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:17px;min-height:48px}
+textarea{min-height:104px;resize:vertical;line-height:1.45}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none}
+.bd{display:flex;gap:8px}.bd select{flex:1;min-width:0;padding:12px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:10px 16px;min-height:46px;font-weight:600;cursor:pointer;text-align:start}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.other{margin-top:10px}
+.kind{font-size:13px;color:var(--mute);font-weight:600}
+.item{border:1.5px dashed var(--line);border-radius:14px;padding:12px;margin-top:10px;display:grid;gap:8px;background:var(--soft)}
+.item .top{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--mute);font-size:15px}
+.item input{background:var(--card)}
+.rm{border:0;background:none;color:var(--accent);font-weight:700;padding:6px 4px;cursor:pointer}
+.add{margin-top:10px;width:100%;border:1.5px solid var(--accent);color:var(--accent);background:transparent;border-radius:12px;min-height:48px;font-weight:700;cursor:pointer}
+.navb{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:6}
+.navb div{max-width:608px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:18px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;color:var(--ink);padding:0 14px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);flex:2}
+.btn:disabled{opacity:.4}
+.fin .btn{width:100%;margin-top:10px}
+.fin textarea{min-height:260px;font-size:15px}
+.stat{display:flex;gap:10px;margin:0 0 12px}
+.stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-family:var(--display);font-size:44px;line-height:1;color:var(--accent)}
+.stat span{color:var(--mute);font-size:15px}
+.msg{min-height:1.5em;color:var(--accent);font-weight:700;margin-top:8px;text-align:center}
+.danger{color:var(--mute);border-style:dashed}
+</style>
+<main id="stage"><p class="sec-d">טוען את השאלון…</p></main>
+</div>
+<div class="navb"><div>
+  <button class="btn" id="prev" type="button">הקודם</button>
+  <button class="btn pri" id="next" type="button">הבא</button>
+</div></div>
+
+<script>
+var O='אחר';
+var P=function(l,h){return {k:'long',l:l,h:h}}, T=function(l,h){return {k:'text',l:l,h:h}};
+var S=[
+{n:'מי ממלא',t:'קודם כל, מי אתם?',d:'כדי שנדע מאיזו זווית מגיע הסיפור.',q:[
+ T('השם שלך'),
+ {k:'one',l:'מה הקשר שלך לכלת בת המצווה?',o:['אמא','אבא','אח או אחות','סבא או סבתא','דוד או דודה','חברה','מורה או מדריכה']},
+ T('טלפון או דרך ליצור איתך קשר אם יהיו שאלות','לא חובה')
+]},
+{n:'הכוכבת',t:'הכוכבת',d:'העובדות הבסיסיות.',q:[
+ T('שם מלא'),
+ T('כינויים וקיצורים','איך קוראים לה בבית, בכיתה, אצל סבתא'),
+ {k:'bday',l:'תאריך לידה'},
+ T('איפה נולדה?','עיר, בית חולים'),
+ T('איפה היא גרה היום?'),
+ T('בית ספר וכיתה'),
+ {k:'date',l:'תאריך אירוע בת המצווה'},
+ T('תאריך עברי ופרשת השבוע','אם רלוונטי'),
+ P('למה בחרתם בשם הזה? יש מאחוריו סיפור או משמעות?'),
+ {k:'one',l:'איך תהיה החגיגה?',o:['אירוע באולם','מסיבה עם חברות','עלייה לתורה או טקס','טיול משפחתי','ארוחה משפחתית']}
+]},
+{n:'משפחה',t:'המשפחה',d:'שמות, מקצועות ומי מי בחיים שלה.',q:[
+ {k:'rep',l:'הורים',add:'הוספת הורה',f:['שם','מקצוע','איך היא קוראת לו/לה','משהו שרק הם עושים יחד']},
+ {k:'rep',l:'אחים ואחיות',add:'הוספת אח או אחות',f:['שם','גיל','משפט על הקשר ביניהם']},
+ {k:'rep',l:'סבים וסבתות',add:'הוספת סבא או סבתא',f:['שם וכינוי (סבתא רותי, סבא ג׳קי)','מאיזה צד','משהו מיוחד שיש ביניהם']},
+ {k:'rep',l:'עוד בני משפחה חשובים',h:'דודים, בני דודים, משפחה מורחבת',add:'הוספת בן או בת משפחה',f:['שם','קרבה','למה חשוב להזכיר']},
+ {k:'rep',l:'חיות מחמד',add:'הוספת חיית מחמד',f:['שם','איזו חיה','סיפור קצר']},
+ {k:'one',l:'למי היא הכי דומה?',o:['לאמא','לאבא','לסבתא','לסבא','לאף אחד, היא מקורית']},
+ {k:'one',l:'מה התפקיד שלה במשפחה?',o:['המצחיקה','האחראית','המפשרת','הבוסית','המפונקת','החולמת']},
+ P('מסורות משפחתיות','ארוחות שישי, חופשה קבועה, משחק שרק אתם משחקים'),
+ P('משפטים שנאמרים רק אצלכם בבית','בדיחות פנימיות של המשפחה')
+]},
+{n:'חברות',t:'החברות',d:'מי הקבוצה שלה ומה הן עושות יחד.',q:[
+ {k:'rep',l:'החברות הכי טובות',add:'הוספת חברה',f:['שם','מאיפה הן מכירות','משהו מצחיק או מיוחד ביניהן']},
+ T('יש לחבורה שם? שם של קבוצת ווטסאפ?'),
+ {k:'many',l:'מה הן עושות יחד?',o:['קניון','סרטוני טיקטוק','ספורט','שיחות וידאו בלי סוף','מסיבות פיג׳מות','משחקי מחשב','ים או בריכה','סתם יושבות ומדברות']},
+ {k:'many',l:'איזו חברה היא?',o:['נאמנה','מקשיבה','מצחיקה','המארגנת','שומרת סודות','דואגת לכולן','אומרת את האמת בפנים']},
+ P('סיפור טוב שלה עם החברות','טיול, הסתבכות קטנה, רגע שכולן זוכרות'),
+ {k:'rep',l:'מורים, מדריכים ומאמנים משמעותיים',add:'הוספת דמות',f:['שם','תפקיד','למה חשוב להזכיר']}
+]},
+{n:'תחביבים',t:'תחביבים ואהבות',d:'מה ממלא לה את היום.',q:[
+ {k:'many',l:'מה היא אוהבת לעשות?',o:['ריקוד','שירה','נגינה','ציור ויצירה','ספורט','קריאה','אפייה ובישול','משחקי מחשב','רשתות חברתיות','אופנה ואיפור','בעלי חיים','צילום','תנועת נוער']},
+ P('חוגים ופעילויות','איזה חוג, כמה שנים, הישגים, הופעות, תחרויות'),
+ {k:'many',l:'איזו מוזיקה היא שומעת?',o:['פופ ישראלי','מזרחית','פופ בינלאומי','קיי־פופ','היפ הופ','מה שרץ בטיקטוק']},
+ T('זמר, זמרת או שיר שהיא לא מפסיקה לשמוע'),
+ T('סדרה, סרט או יוטיובר אהובים'),
+ T('המאכל שהיא הכי אוהבת'),
+ T('המאכל שהיא לא מוכנה לגעת בו'),
+ {k:'one',l:'הצבע שלה',o:['ורוד','סגול','כחול','ירוק','שחור','צהוב','אדום']},
+ {k:'many',l:'מה היא עושה בטלפון?',o:['טיקטוק','אינסטגרם','ווטסאפ','יוטיוב','משחקים','מצלמת הכול','מוזיקה']},
+ T('המקום האהוב עליה בעולם'),
+ {k:'one',l:'מה היא רוצה להיות כשתהיה גדולה?',o:['רופאה או וטרינרית','שחקנית או זמרת','מעצבת','ספורטאית','מורה','יזמת או מנהלת','עוד לא החליטה']},
+ P('אוספים, אובססיות ותקופות','תקופת הסליים, תקופת הצמידים, כל שיגעון שהיה')
+]},
+{n:'אופי',t:'האופי שלה',d:'איך היא באמת.',q:[
+ {k:'many',l:'אילו תכונות מתארות אותה?',o:['מצחיקה','רגישה','עקשנית','חכמה','אמיצה','ביישנית','דעתנית','נדיבה','תחרותית','יצירתית','מסודרת','חולמנית','מנהיגה']},
+ T('שלוש מילים שמסכמות אותה'),
+ {k:'one',l:'איך היא בבוקר?',o:['קמה לבד עם חיוך','צריך מנוף','תלוי ביום','לא מדברים איתה עד עשר']},
+ {k:'one',l:'איך נראה החדר שלה?',o:['מסודר למופת','בלגן יצירתי','אזור אסון','מסודר רק כשבאות חברות']},
+ {k:'one',l:'מה היא עושה כשהיא כועסת?',o:['טורקת דלת','שותקת','מסבירה בדיוק למה היא צודקת','בוכה ואז נרגעת','עובר לה תוך דקה']},
+ P('מה הכי משמח אותה?'),
+ P('ממה היא פוחדת, או מה היא ממש לא סובלת?'),
+ T('כישרון נסתר או משהו מפתיע שהיא יודעת לעשות'),
+ T('אם היה לה כוח על, מה הוא היה?'),
+ P('במה היא שונה מכל ילדה אחרת שאתם מכירים?')
+]},
+{n:'ציוני דרך',t:'ההיסטוריה שלה',d:'מהלידה ועד היום.',q:[
+ P('סיפור הלידה','איך היה היום הזה, מי היה שם, מה אמרתם כשראיתם אותה'),
+ {k:'one',l:'איזו תינוקת היא הייתה?',o:['רגועה וישנונית','בוכה בלי הפסקה','סקרנית שנוגעת בהכול','צחקנית','דבוקה לאמא']},
+ T('המילה הראשונה שלה'),
+ P('זיכרונות מגיל הגן','גננת, חבר ראשון, משפט שאמרה, צעצוע שלא עזבה'),
+ P('היום הראשון בכיתה א׳'),
+ {k:'rep',l:'ציר זמן: רגעים חשובים',h:'מעבר דירה, אח חדש, טיול גדול, הופעה, ניצחון',add:'הוספת רגע',f:['גיל או שנה','מה קרה','למה זה חשוב']},
+ P('טיולים וחופשות בלתי נשכחים'),
+ P('הישגים שהיא גאה בהם','לימודים, ספורט, במה, התנדבות'),
+ P('אתגר שהיא התמודדה איתו והתגברה עליו','רק מה שנוח לכם שיופיע בסרטון'),
+ P('איך היא השתנתה בשנה האחרונה?'),
+ P('מה היא עשתה לקראת בת המצווה?','פרויקט, התנדבות, דרשה, טיול שורשים')
+]},
+{n:'מצחיק',t:'החלק המצחיק',d:'החומרים שיגרמו לקהל לצחוק. היא צריכה לצחוק איתם, לא להתבייש.',q:[
+ P('משפטים שהיא אומרת כל הזמן','סלנג, תשובות קבועות, "עוד חמש דקות"'),
+ P('דברים מצחיקים שאמרה כשהייתה קטנה','מילים ששיבשה, שאלות מוזרות, מסקנות על העולם'),
+ P('סיפור מביך שהיא עצמה צוחקת עליו'),
+ P('הרגלים מוזרים','איך היא אוכלת, ישנה, מתארגנת, מדברת בטלפון'),
+ {k:'many',l:'על מה הכי מתווכחים איתה?',o:['זמן מסך','שעת שינה','סידור החדר','שיעורי בית','בגדים','אוכל','מי יושב מקדימה באוטו']},
+ {k:'many',l:'הכי סביר שהיא...',o:['תאחר','תירדם באמצע סרט','תאבד את הטלפון','תצחק ברגע הלא נכון','תנצח בוויכוח','תשכח את התיק','תצלם שלוש מאות תמונות']},
+ T('התירוץ הקבוע שלה'),
+ T('כמה זמן לוקח לה להתארגן, ולמה?'),
+ P('את מי היא מחקה הכי טוב? ומי מחקה אותה?'),
+ P('משהו שהיא לעולם לא תודה בו'),
+ P('אם היא הייתה מנהלת את הבית ליום אחד, מה היה קורה?')
+]},
+{n:'מהלב',t:'מהלב',d:'החלק המרגש. כתבו כמו שהייתם אומרים לה.',q:[
+ P('הרגע שבו הכי התגאיתם בה'),
+ P('רגע קטן שלה שנגע בכם','משהו שאמרה או עשתה ולא שכחתם'),
+ P('מה למדתם ממנה?'),
+ P('מה הופך אותה למיוחדת בעיניכם?'),
+ {k:'many',l:'אילו ערכים הכי מאפיינים אותה?',o:['משפחה','חברות','כנות','נתינה','חריצות','הומור','מסורת','צדק','סקרנות']},
+ P('מה אתם מאחלים לה לשנים הבאות?'),
+ P('משפט אחד שחשוב לכם שהיא תשמע'),
+ P('אם הייתם כותבים לה מכתב לגיל 18, מה היה כתוב בו?'),
+ P('יש אדם יקר שכבר לא איתנו ותרצו להזכיר?','מי, מה היה הקשר, ואיך תרצו שיוזכר')
+]},
+{n:'הסרטון',t:'על הסרטון עצמו',d:'כדי שנדע מה לבנות.',q:[
+ {k:'many',l:'איזה סגנון אתם רוצים?',o:['מצחיק','מרגש','קליפ מוזיקלי','סיפור חיים לפי הסדר','ראיונות עם משפחה וחברות','פרודיה על סדרה או תוכנית','חדשות או דוקו מבוים']},
+ {k:'one',l:'כמה זמן?',o:['עד 3 דקות','3 עד 5 דקות','5 עד 8 דקות','יותר מ־8 דקות']},
+ {k:'one',l:'מי מספר את הסיפור?',o:['ההורים','האחים','החברות','היא עצמה','קריין','בלי קריינות, רק מוזיקה וכיתוב']},
+ P('שירים שחייבים להיות בסרטון'),
+ {k:'many',l:'אילו חומרים יש לכם?',o:['תמונות ילדות','סרטונים מהבית','הודעות קוליות','ברכות מצולמות','ציורים ומחברות שלה','סרטונים שהיא צילמה']},
+ {k:'one',l:'היא יודעת על הסרטון?',o:['לא, זו הפתעה','כן, היא יודעת','היא משתתפת בהכנה']},
+ {k:'one',l:'איפה יוקרן?',o:['באולם אירועים','בבית','בבית כנסת או אירוע קטן','יישלח בווטסאפ']},
+ {k:'many',l:'מי יצפה?',o:['משפחה קרובה','משפחה מורחבת','חברות מהכיתה','חברים של ההורים','מורים']},
+ P('מה אסור שיופיע בסרטון?','נושאים רגישים, תמונות שהיא שונאת, אנשים, בדיחות שעלולות לפגוע'),
+ P('סרטון שראיתם ואהבתם, ומה אהבתם בו?'),
+ P('עוד משהו שחשוב שנדע?')
+]}
+];
+// ids
+S.forEach(function(s,i){s.q.forEach(function(q,j){q.id='s'+i+'q'+j})});
+
+var KEY='batmitzva-others-v1',A={},cur=0;
+try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);A=d.A||{};cur=Math.min(d.cur||0,S.length)}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({A:A,cur:cur}))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var $=function(id){return document.getElementById(id)};
+
+var Y0=new Date().getFullYear()-12,MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+function bd(id){var v=A[id];if(typeof v==='string'){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);v=m?{y:m[1],m:String(+m[2]),d:String(+m[3])}:{}}
+  if(!v||typeof v!=='object')v={};if(!v.y)v.y=String(Y0);return v}
+function ans(q){ // text answer or ''
+  var v=A[q.id];
+  if(q.k==='bday'){var b=bd(q.id);return b.d&&b.m?b.d+' ב'+MON[b.m-1]+' '+b.y:''}
+  if(q.k==='rep'){
+    return (v||[]).map(function(it,n){
+      var parts=q.f.map(function(f,i){return it[i]&&it[i].trim()?f+': '+it[i].trim():''}).filter(Boolean);
+      return parts.length?'  '+(n+1)+'. '+parts.join(' | '):'';
+    }).filter(Boolean).join('\n');
+  }
+  var o=(A[q.id+'_o']||'').trim();
+  if(q.k==='one'){ if(v===O) return o?O+': '+o:''; return v||''; }
+  if(q.k==='many'){ return (v||[]).map(function(x){return x===O?(o?O+': '+o:''):x}).filter(Boolean).join(', '); }
+  return (v||'').trim();
+}
+function secCount(s){return s.q.filter(function(q){return ans(q)}).length}
+
+function qHtml(q){
+  var v=A[q.id],h='<section class="q">';
+  var hint=q.h?'<p class="h">'+esc(q.h)+'</p>':'';
+  if(q.k==='text'||q.k==='date'){
+    h+='<label class="l" for="'+q.id+'">'+esc(q.l)+'</label>'+hint+'<input type="'+q.k+'" id="'+q.id+'" data-id="'+q.id+'" value="'+esc(v)+'" autocomplete="off">';
+  }else if(q.k==='bday'){
+    var b=bd(q.id),i,o1='<option value="">יום</option>',o2='<option value="">חודש</option>',o3='';
+    for(i=1;i<=31;i++)o1+='<option'+(b.d==i?' selected':'')+'>'+i+'</option>';
+    for(i=1;i<=12;i++)o2+='<option value="'+i+'"'+(b.m==i?' selected':'')+'>'+MON[i-1]+'</option>';
+    for(i=Y0+2;i>=Y0-3;i--)o3+='<option'+(b.y==i?' selected':'')+'>'+i+'</option>';
+    h+='<div class="l" id="'+q.id+'_l">'+esc(q.l)+'</div>'+hint+'<div class="bd" role="group" aria-labelledby="'+q.id+'_l">'+
+     '<select id="'+q.id+'_d" data-bd="'+q.id+'" data-p="d" aria-label="יום">'+o1+'</select>'+
+     '<select id="'+q.id+'_m" data-bd="'+q.id+'" data-p="m" aria-label="חודש">'+o2+'</select>'+
+     '<select id="'+q.id+'_y" data-bd="'+q.id+'" data-p="y" aria-label="שנה">'+o3+'</select></div>';
+  }else if(q.k==='long'){
+    h+='<label class="l" for="'+q.id+'">'+esc(q.l)+'</label>'+hint+'<textarea id="'+q.id+'" data-id="'+q.id+'">'+esc(v)+'</textarea>';
+  }else if(q.k==='one'||q.k==='many'){
+    var sel=q.k==='one'?[v]:(v||[]);
+    h+='<div class="l" id="'+q.id+'_l">'+esc(q.l)+'</div>'+hint+'<div class="kind">'+(q.k==='one'?'בחירה אחת':'אפשר לבחור כמה')+'</div><div class="chips" role="group" aria-labelledby="'+q.id+'_l">';
+    q.o.concat([O]).forEach(function(o){
+      h+='<button type="button" class="chip" data-chip="'+q.id+'" data-v="'+esc(o)+'" aria-pressed="'+(sel.indexOf(o)>-1)+'">'+esc(o)+'</button>';
+    });
+    h+='</div><input type="text" class="other" id="'+q.id+'_o" data-id="'+q.id+'_o" aria-label="פירוט: אחר" placeholder="כתבו כאן" value="'+esc(A[q.id+'_o'])+'"'+(sel.indexOf(O)>-1?'':' hidden')+'>';
+  }else if(q.k==='rep'){
+    h+='<div class="l">'+esc(q.l)+'</div>'+hint;
+    (v||[]).forEach(function(it,n){
+      h+='<div class="item"><div class="top"><span>'+(n+1)+'</span><button type="button" class="rm" data-rm="'+q.id+'" data-i="'+n+'">הסרה</button></div>';
+      q.f.forEach(function(f,i){
+        h+='<input type="text" id="'+q.id+'_'+n+'_'+i+'" data-rep="'+q.id+'" data-i="'+n+'" data-f="'+i+'" placeholder="'+esc(f)+'" aria-label="'+esc(f)+'" value="'+esc(it[i])+'" autocomplete="off">';
+      });
+      h+='</div>';
+    });
+    h+='<button type="button" class="add" data-add="'+q.id+'">+ '+esc(q.add)+'</button>';
+  }
+  return h+'</section>';
+}
+
+function output(){
+  var name=(A.s1q0||'').trim(),out='שאלון בת מצווה: משפחה וחברים'+(name?' — '+name:'')+'\n';
+  S.forEach(function(s){
+    var lines=s.q.map(function(q){var a=ans(q);if(!a)return '';return q.k==='rep'?'• '+q.l+':\n'+a:'• '+q.l+'\n  '+a.replace(/\n/g,'\n  ')}).filter(Boolean);
+    if(lines.length) out+='\n== '+s.t+' ==\n'+lines.join('\n')+'\n';
+  });
+  return out;
+}
+
+function nav(){
+  var h='';
+  S.forEach(function(s,i){h+='<button type="button" data-go="'+i+'" aria-current="'+(i===cur)+'" class="'+(secCount(s)?'has':'')+'">'+(i+1)+'. '+esc(s.n)+'</button>'});
+  h+='<button type="button" data-go="'+S.length+'" aria-current="'+(cur===S.length)+'">סיום ושליחה</button>';
+  $('steps').innerHTML=h;
+  $('bar').style.width=(cur/S.length*100)+'%';
+  var c=$('steps').querySelector('[aria-current="true"]');
+  if(c&&c.scrollIntoView)try{c.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
+  $('prev').disabled=cur===0;
+  $('next').hidden=cur===S.length;
+  $('next').textContent=cur===S.length-1?'לסיום':'הבא';
+}
+
+function render(top){
+  var st=$('stage');
+  if(cur<S.length){
+    var s=S[cur];
+    st.innerHTML='<h2 class="sec-h">'+esc(s.t)+'</h2><p class="sec-d">חלק '+(cur+1)+' מתוך '+S.length+'. '+esc(s.d)+'</p>'+s.q.map(qHtml).join('');
+  }else{
+    var tot=0,done=0;S.forEach(function(s){tot+=s.q.length;done+=secCount(s)});
+    var txt=output();
+    st.innerHTML='<div class="fin"><h2 class="sec-h">סיימתם, תודה</h2><p class="sec-d">העתיקו את התשובות ושלחו אותן למי שמכין את הסרטון. אפשר גם לחזור ולהשלים חלקים.</p>'+
+    '<div class="stat"><div><b>'+done+'</b><span>שאלות נענו</span></div><div><b>'+(tot-done)+'</b><span>נשארו פתוחות</span></div></div>'+
+    '<section class="q"><label class="l" for="out">כל התשובות</label><textarea id="out" readonly>'+esc(txt)+'</textarea>'+
+    '<button type="button" class="btn pri" id="copy">העתקת כל התשובות</button>'+
+    '<a class="btn" id="wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt.slice(0,6000))+'">פתיחה בווטסאפ</a>'+
+    '<p class="h" style="margin-top:8px">אם התשובות ארוכות מאוד, עדיף להעתיק ולהדביק בעצמכם.</p><div class="msg" id="msg" role="status"></div></section>'+
+    '<button type="button" class="btn danger" id="clr">מחיקת כל התשובות והתחלה מחדש</button></div>';
+  }
+  nav();
+  if(top)window.scrollTo(0,0);
+}
+function go(i){cur=Math.max(0,Math.min(S.length,i));save();render(true)}
+
+var stage=$('stage');
+stage.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset.bd){var b=bd(t.dataset.bd);b[t.dataset.p]=t.value;A[t.dataset.bd]=b}
+  else if(t.dataset.rep){A[t.dataset.rep][+t.dataset.i][+t.dataset.f]=t.value}
+  else if(t.dataset.id){A[t.dataset.id]=t.value}
+  save();
+});
+stage.addEventListener('change',function(e){if(e.target.dataset.bd){var b=bd(e.target.dataset.bd);b[e.target.dataset.p]=e.target.value;A[e.target.dataset.bd]=b;save();nav()}});
+stage.addEventListener('click',function(e){
+  var t=e.target.closest('button');if(!t)return;
+  var d=t.dataset;
+  if(d.chip){
+    var q=S[cur].q.filter(function(x){return x.id===d.chip})[0],v=d.v;
+    if(q.k==='one'){A[q.id]=A[q.id]===v?'':v}
+    else{var a=A[q.id]||[],i=a.indexOf(v);if(i>-1)a.splice(i,1);else a.push(v);A[q.id]=a}
+    var sel=q.k==='one'?[A[q.id]]:A[q.id];
+    stage.querySelectorAll('[data-chip="'+q.id+'"]').forEach(function(b){b.setAttribute('aria-pressed',sel.indexOf(b.dataset.v)>-1)});
+    var o=$(q.id+'_o'),on=sel.indexOf(O)>-1;o.hidden=!on;if(on&&v===O)o.focus();
+    save();nav();
+  }else if(d.add){
+    (A[d.add]=A[d.add]||[]).push([]);save();render(false);
+    var n=A[d.add].length-1,f=$(d.add+'_'+n+'_0');if(f)f.focus();
+  }else if(d.rm){
+    A[d.rm].splice(+d.i,1);save();render(false);
+  }else if(t.id==='copy'){
+    var out=$('out'),msg=$('msg'),ok=function(){msg.textContent='הועתק. עכשיו מדביקים בווטסאפ או במייל.'},
+    fb=function(){out.focus();out.select();try{document.execCommand('copy')?ok():(msg.textContent='סמנו את הטקסט והעתיקו ידנית.')}catch(x){msg.textContent='סמנו את הטקסט והעתיקו ידנית.'}};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(out.value).then(ok,fb);else fb();
+  }else if(t.id==='clr'){
+    if(t.dataset.sure){A={};cur=0;save();render(true)}
+    else{t.dataset.sure='1';t.textContent='בטוחים? לחיצה נוספת תמחק הכול'}
+  }
+});
+$('steps').addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+$('prev').addEventListener('click',function(){go(cur-1)});
+$('next').addEventListener('click',function(){go(cur+1)});
+render(false);
+</script>
+</body>
+</html>
