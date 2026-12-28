@@ -41,10 +41,11 @@ header p{margin:10px 0 0;color:var(--mute)}
 </style>
 <header>
   <h1>שאלון לסרטון <span>בת המצווה</span></h1>
-  <p>השאלון הזה מיועד למשפחה ולחברים שמספרים עליה. ככל שתספרו יותר, הסרטון יהיה אישי יותר. אפשר לדלג על כל שאלה ולחזור אחר כך. התשובות נשמרות אוטומטית במכשיר הזה, ובסוף מעתיקים ושולחים אותן.</p>
+  <p>השאלון הזה מיועד למשפחה ולחברים שמספרים עליה. ככל שתספרו יותר, הסרטון יהיה אישי יותר. אפשר לדלג על כל שאלה ולחזור אחר כך. התשובות נשמרות אוטומטית.</p>
 </header>
 <div class="prog">
   <div class="bar"><i id="bar"></i></div>
+  <div id="sync" role="status" style="color:var(--mute);font-size:14px;margin-top:6px"></div>
   <nav class="steps" id="steps" aria-label="חלקי השאלון"></nav>
 </div>
 
@@ -89,6 +90,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:none}
   <button class="btn pri" id="next" type="button">הבא</button>
 </div></div>
 
+<script src="save.js"></script>
 <script>
 var O='אחר';
 var P=function(l,h){return {k:'long',l:l,h:h}}, T=function(l,h){return {k:'text',l:l,h:h}};
@@ -210,10 +212,22 @@ var S=[
 S.forEach(function(s,i){s.q.forEach(function(q,j){q.id='s'+i+'q'+j})});
 
 var KEY='batmitzva-others-v1',A={},cur=0;
-try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);A=d.A||{};cur=Math.min(d.cur||0,S.length)}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({A:A,cur:cur}))}catch(e){}}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var $=function(id){return document.getElementById(id)};
+var had=false,unsent=[],waiting=false;
+var sync=FormSync({form:'others',key:KEY,status:$('sync'),get:function(){return A},
+  set:function(a){ // answers from the Google Sheet; keep the place where the person is typing
+    var same=!waiting&&JSON.stringify(a)===JSON.stringify(A);A=a;waiting=false;store();if(same)return;
+    var e=document.activeElement,id=e&&e.id,p=null;try{p=e.selectionStart}catch(x){}
+    render(false);
+    var x=id&&$(id);if(x&&stage.contains(x)){x.focus({preventScroll:true});try{if(p!=null)x.setSelectionRange(p,p)}catch(y){}}
+  },
+  rows:function(){var out=[];S.forEach(function(s){s.q.forEach(function(q){var a=ans(q);if(a)out.push([s.n,q.l,a])})});return out},
+  name:function(){return String(A.s0q0||'').trim()},saved:function(){store()},bad:function(t){if(waiting)$('stage').innerHTML='<p class="sec-d">'+esc(t)+'</p>'}});
+KEY=sync.key;
+try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);A=d.A||{};cur=Math.min(d.cur||0,S.length);had=true;unsent=d.dirty||[]}}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify({A:A,cur:cur,dirty:sync.dirty()}))}catch(e){}}
+function save(ids){if(ids)sync.mark(ids);store()}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
 var Y0=new Date().getFullYear()-12,MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 function bd(id){var v=A[id];if(typeof v==='string'){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);v=m?{y:m[1],m:String(+m[2]),d:String(+m[3])}:{}}
@@ -294,6 +308,7 @@ function nav(){
 }
 
 function render(top){
+  if(waiting)return;
   var st=$('stage');
   if(cur<S.length){
     var s=S[cur];
@@ -301,7 +316,7 @@ function render(top){
   }else{
     var tot=0,done=0;S.forEach(function(s){tot+=s.q.length;done+=secCount(s)});
     var txt=output();
-    st.innerHTML='<div class="fin"><h2 class="sec-h">סיימתם, תודה</h2><p class="sec-d">העתיקו את התשובות ושלחו אותן למי שמכין את הסרטון. אפשר גם לחזור ולהשלים חלקים.</p>'+
+    st.innerHTML='<div class="fin"><h2 class="sec-h">סיימתם, תודה</h2><p class="sec-d">'+(sync.on?'התשובות נשמרות אוטומטית, ואין צורך לשלוח אותן. אפשר לחזור ולהשלים חלקים דרך אותו קישור.':'העתיקו את התשובות ושלחו אותן למי שמכין את הסרטון. אפשר גם לחזור ולהשלים חלקים.')+'</p>'+
     '<div class="stat"><div><b>'+done+'</b><span>שאלות נענו</span></div><div><b>'+(tot-done)+'</b><span>נשארו פתוחות</span></div></div>'+
     '<section class="q"><label class="l" for="out">כל התשובות</label><textarea id="out" readonly>'+esc(txt)+'</textarea>'+
     '<button type="button" class="btn pri" id="copy">העתקת כל התשובות</button>'+
@@ -320,9 +335,9 @@ stage.addEventListener('input',function(e){
   if(t.dataset.bd){var b=bd(t.dataset.bd);b[t.dataset.p]=t.value;A[t.dataset.bd]=b}
   else if(t.dataset.rep){A[t.dataset.rep][+t.dataset.i][+t.dataset.f]=t.value}
   else if(t.dataset.id){A[t.dataset.id]=t.value}
-  save();
+  save([t.dataset.bd||t.dataset.rep||t.dataset.id].filter(Boolean));
 });
-stage.addEventListener('change',function(e){if(e.target.dataset.bd){var b=bd(e.target.dataset.bd);b[e.target.dataset.p]=e.target.value;A[e.target.dataset.bd]=b;save();nav()}});
+stage.addEventListener('change',function(e){if(e.target.dataset.bd){var b=bd(e.target.dataset.bd);b[e.target.dataset.p]=e.target.value;A[e.target.dataset.bd]=b;save([e.target.dataset.bd]);nav()}});
 stage.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;
   var d=t.dataset;
@@ -333,25 +348,27 @@ stage.addEventListener('click',function(e){
     var sel=q.k==='one'?[A[q.id]]:A[q.id];
     stage.querySelectorAll('[data-chip="'+q.id+'"]').forEach(function(b){b.setAttribute('aria-pressed',sel.indexOf(b.dataset.v)>-1)});
     var o=$(q.id+'_o'),on=sel.indexOf(O)>-1;o.hidden=!on;if(on&&v===O)o.focus();
-    save();nav();
+    save([q.id]);nav();
   }else if(d.add){
-    (A[d.add]=A[d.add]||[]).push([]);save();render(false);
+    (A[d.add]=A[d.add]||[]).push([]);save([d.add]);render(false);
     var n=A[d.add].length-1,f=$(d.add+'_'+n+'_0');if(f)f.focus();
   }else if(d.rm){
-    A[d.rm].splice(+d.i,1);save();render(false);
+    A[d.rm].splice(+d.i,1);save([d.rm]);render(false);
   }else if(t.id==='copy'){
     var out=$('out'),msg=$('msg'),ok=function(){msg.textContent='הועתק. עכשיו מדביקים בווטסאפ או במייל.'},
     fb=function(){out.focus();out.select();try{document.execCommand('copy')?ok():(msg.textContent='סמנו את הטקסט והעתיקו ידנית.')}catch(x){msg.textContent='סמנו את הטקסט והעתיקו ידנית.'}};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(out.value).then(ok,fb);else fb();
   }else if(t.id==='clr'){
-    if(t.dataset.sure){A={};cur=0;save();render(true)}
+    if(t.dataset.sure){var old=Object.keys(A);A={};cur=0;save(old);render(true)}
     else{t.dataset.sure='1';t.textContent='בטוחים? לחיצה נוספת תמחק הכול'}
   }
 });
 $('steps').addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('prev').addEventListener('click',function(){go(cur-1)});
 $('next').addEventListener('click',function(){go(cur+1)});
+waiting=sync.on&&!had; // new device or cleared browser: wait for the saved answers first
 render(false);
+sync.start(had,unsent);
 </script>
 </body>
 </html>
